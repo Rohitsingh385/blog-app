@@ -13,7 +13,7 @@ const Blogs = () => {
     return data;
   };
   useEffect(() => {
-    sendRequest().then((data) => setBlogs(data.blogs));
+    sendRequest().then((data) => setBlogs(data.data.blogs));
   }, []);
   console.log(blogs);
   return (

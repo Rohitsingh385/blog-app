@@ -1,4 +1,3 @@
-const mongoose = require("mongoose");
 const Blog = require("../model/Blog");
 const User = require("../model/User");
 const { ApiResponse } = require("../utils/ApiResponse");
@@ -6,11 +5,11 @@ const { ApiError } = require("../utils/ApiError");
 
 const getAllBlogs = async (req, res, next) => {
   try {
-    const blogs = await Blog.find();
-    if (!blogs || blogs.length === 0) {
-      return res.status(404).json(new ApiError(404, "No blogs found"));
-    }
-    return res.status(200).json(new ApiResponse(200, { blogs }, "Blogs found"));
+    const blogs = await Blog.find().populate("user");
+
+    return res.status(200).json(
+      new ApiResponse(200, { blogs: blogs || [] }, "Blogs fetched successfully")
+    )
   } catch (e) {
     return res.status(500).json(new ApiError(500, e.message));
   }
@@ -27,13 +26,9 @@ const addBlog = async (req, res, next) => {
     }
 
     const blog = new Blog({ title, desc, img, user, date: currentDate });
-
-    const session = await mongoose.startSession();
-    session.startTransaction();
-    await blog.save({ session });
+    await blog.save();
     existingUser.blogs.push(blog);
-    await existingUser.save({ session });
-    await session.commitTransaction();
+    await existingUser.save();
 
     return res.status(201).json(new ApiResponse(201, { blog }, "Blog created successfully"));
   } catch (e) {

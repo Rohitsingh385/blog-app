@@ -62,12 +62,12 @@ const UserBlogs = () => {
   };
 
   useEffect(() => {
-    sendRequest().then((data) => setUser(data?.user));
+    sendRequest().then((data) => setUser(data?.data?.user));
   }, []);
 
   const handleDelete = (blogId) => {
     axios.delete(`${config.BASE_URL}/api/blogs/${blogId}`).then(() => {
-      sendRequest().then((data) => setUser(data.user));
+      sendRequest().then((data) => setUser(data?.data?.user));
     });
   };
 
@@ -81,9 +81,9 @@ const UserBlogs = () => {
               id={blog._id}
               isUser={true}
               title={blog.title}
-              description={blog.description}
-              imageURL={blog.image}
-              userName={user.name}
+              desc={blog.desc}
+              img={blog.img}
+              user={user.name}
             />
             <img
               className={classes.blogImage}
